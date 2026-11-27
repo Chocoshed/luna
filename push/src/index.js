@@ -189,13 +189,24 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
 
 // --- Lancement ------------------------------------------------------------------
 
-const missing = ['email', 'password', 'vapidPublic', 'vapidPrivate'].filter((k) => !config[k])
-if (missing.length) {
-  // Pas encore configuré (scripts/setup-push.sh) : on reste en veille sans redémarrer en boucle.
-  log('Notifications non configurées (variables manquantes dans .env). Lance scripts/setup-push.sh.')
+/** Configuration incomplète ou invalide : on reste en veille plutôt que de redémarrer en boucle. */
+function idle(reason) {
+  log(`${reason} Corrige .env (scripts/setup-push.sh) puis : docker compose up -d push`)
   setInterval(() => {}, 1 << 30)
-} else {
-  webpush.setVapidDetails(config.vapidSubject, config.vapidPublic, config.vapidPrivate)
+}
+
+const missing = ['email', 'password', 'vapidPublic', 'vapidPrivate'].filter((k) => !config[k])
+let vapidError = null
+if (!missing.length) {
+  try {
+    webpush.setVapidDetails(config.vapidSubject, config.vapidPublic, config.vapidPrivate)
+  } catch (err) {
+    vapidError = err.message
+  }
+}
+if (missing.length) idle('Notifications non configurées (variables manquantes dans .env).')
+else if (vapidError) idle(`Configuration VAPID invalide : ${vapidError}.`)
+else {
   start().catch((err) => {
     log('Erreur fatale :', err)
     process.exit(1)

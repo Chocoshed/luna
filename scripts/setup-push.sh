@@ -62,7 +62,14 @@ if [ -z "$(get_var VAPID_PUBLIC_KEY)" ] || [ "$NEW_KEYS" = 1 ]; then
 else
   echo "    clés existantes conservées"
 fi
-set_var VAPID_SUBJECT "$URL"
+# Le « sujet » VAPID doit être une adresse https: (ou mailto:).
+case "$URL" in
+  https://*) set_var VAPID_SUBJECT "$URL" ;;
+  *)
+    echo "    Attention : $URL n'est pas en HTTPS ; les notifications ne marchent qu'en HTTPS."
+    set_var VAPID_SUBJECT "mailto:luna@example.invalid"
+    ;;
+esac
 
 echo "3/4 Compte technique du service de notifications…"
 creds="$(docker exec luna /pb/pocketbase notifier --dir=/pb/pb_data 2>&1)"
