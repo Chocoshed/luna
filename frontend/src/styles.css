@@ -1100,3 +1100,7 @@ fieldset {
   left: auto;
   right: 0;
 }
+.chip-static {
+  box-shadow: none;
+  cursor: default;
+}

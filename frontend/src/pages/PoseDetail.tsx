@@ -23,6 +23,8 @@ function Reactions({ photo }: { photo: Photo }) {
   const [busy, setBusy] = useState(false)
   const pickerRef = useRef<HTMLDivElement>(null)
   const mine = reactions.filter((r) => r.photo === photo.id)
+  // On ne réagit qu'aux photos de l'autre : sur la sienne, on voit seulement ce qu'on a reçu.
+  const own = !!me && photo.player === me.id
 
   useEffect(() => {
     if (!picker) return
@@ -38,7 +40,7 @@ function Reactions({ photo }: { photo: Photo }) {
   }, [picker])
 
   const toggle = async (type: ReactionType) => {
-    if (!me || busy) return
+    if (!me || own || busy) return
     const existing = mine.find((r) => r.type === type && r.player === me.id)
     setBusy(true)
     try {
@@ -58,6 +60,15 @@ function Reactions({ photo }: { photo: Photo }) {
         const list = mine.filter((r) => r.type === type)
         if (!list.length) return null
         const pressed = !!me && list.some((r) => r.player === me.id)
+        const label = `${REACTION_LABEL[type]}, ${list.length} réaction${list.length > 1 ? 's' : ''}`
+        if (own) {
+          return (
+            <span key={type} className="chip chip-static" aria-label={label}>
+              <ReactionIcon type={type} size={18} />
+              {list.length}
+            </span>
+          )
+        }
         return (
           <button
             key={type}
@@ -65,23 +76,25 @@ function Reactions({ photo }: { photo: Photo }) {
             className="chip"
             aria-pressed={pressed}
             onClick={() => toggle(type)}
-            aria-label={`${REACTION_LABEL[type]}, ${list.length} réaction${list.length > 1 ? 's' : ''}`}
+            aria-label={label}
           >
             <ReactionIcon type={type} size={18} />
             {list.length}
           </button>
         )
       })}
-      <button
-        type="button"
-        className="chip chip-add"
-        aria-label="Ajouter une réaction"
-        aria-expanded={picker}
-        onClick={() => setPicker((p) => !p)}
-      >
-        <AddReactionIcon />
-      </button>
-      {picker && (
+      {!own && (
+        <button
+          type="button"
+          className="chip chip-add"
+          aria-label="Ajouter une réaction"
+          aria-expanded={picker}
+          onClick={() => setPicker((p) => !p)}
+        >
+          <AddReactionIcon />
+        </button>
+      )}
+      {!own && picker && (
         <div className="picker" role="group" aria-label="Choisir une réaction">
           {REACTION_TYPES.map(({ type }) => {
             const pressed = !!me && mine.some((r) => r.type === type && r.player === me.id)

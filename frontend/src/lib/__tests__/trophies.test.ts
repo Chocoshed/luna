@@ -86,7 +86,7 @@ describe('trophées', () => {
     const photos = [photo('p1', 'boule', LUMI)]
     const two = [reaction('p1', NAVET, 'coeur'), reaction('p1', NAVET, 'etoile')]
     expect(run(photos, two)['coup-de-coeur']).toBe(false)
-    expect(run(photos, [...two, reaction('p1', LUMI, 'rire')])['coup-de-coeur']).toBe(true)
+    expect(run(photos, [...two, reaction('p1', NAVET, 'rire')])['coup-de-coeur']).toBe(true)
   })
 
   it("Jumeaux : un « waouh » de l'autre joueuse", () => {
