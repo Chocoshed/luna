@@ -1,6 +1,6 @@
 export type PlayerKey = 'lumi' | 'navet'
 export type Difficulty = 'facile' | 'moyen' | 'difficile'
-export type ReactionType = 'coeur' | 'etoile' | 'rire' | 'waouh'
+export type ReactionType = 'coeur' | 'etoile' | 'rire' | 'waouh' | 'pouce_bas'
 
 interface BaseRecord {
   id: string
@@ -51,6 +51,7 @@ export const REACTION_TYPES: { type: ReactionType; label: string }[] = [
   { type: 'etoile', label: 'Étoile' },
   { type: 'rire', label: 'Rire' },
   { type: 'waouh', label: 'Waouh' },
+  { type: 'pouce_bas', label: 'Pouce en bas' },
 ]
 
 /** PocketBase renvoie « 2026-11-27 16:20:39.123Z » : on le rend lisible par Date. */

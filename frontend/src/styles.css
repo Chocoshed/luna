@@ -1095,3 +1095,8 @@ fieldset {
   font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
   font-style: normal;
 }
+
+.duo-col + .duo-col .picker {
+  left: auto;
+  right: 0;
+}

@@ -115,6 +115,7 @@ export const REACTION_EMOJI: Record<ReactionType, string> = {
   etoile: '⭐',
   rire: '😂',
   waouh: '😮',
+  pouce_bas: '👎',
 }
 
 export function ReactionIcon({ type, size = 16 }: { type: ReactionType; size?: number }) {

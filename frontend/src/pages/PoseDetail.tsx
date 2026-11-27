@@ -13,7 +13,7 @@ import { BackLink, Deco, ThemeButton } from '../components/ui'
 
 const KEYS: PlayerKey[] = ['lumi', 'navet']
 const CAT: Record<PlayerKey, string> = { lumi: 'Lumi', navet: 'Navet' }
-const REACTION_LABEL: Record<ReactionType, string> = { coeur: 'Cœur', etoile: 'Étoile', rire: 'Rire', waouh: 'Waouh' }
+const REACTION_LABEL: Record<ReactionType, string> = { coeur: 'Cœur', etoile: 'Étoile', rire: 'Rire', waouh: 'Waouh', pouce_bas: 'Pouce en bas' }
 
 function Reactions({ photo }: { photo: Photo }) {
   const { reactions, upsert, remove } = useData()
