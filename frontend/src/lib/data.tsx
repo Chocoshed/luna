@@ -162,8 +162,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
     })()
 
     const onOnline = () => reload()
+    // Au retour sur l'appli, on resynchronise : une connexion temps réel peut
+    // être restée « fantôme » (changement de réseau, serveur redémarré).
     const onVisible = () => {
-      if (document.visibilityState === 'visible') refreshFileToken()
+      if (document.visibilityState !== 'visible') return
+      refreshFileToken()
+      reload()
     }
     window.addEventListener('online', onOnline)
     document.addEventListener('visibilitychange', onVisible)
