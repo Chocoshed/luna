@@ -5,7 +5,7 @@ import { BuiltinSketch, GENERIC_KEY, SKETCHES } from '../components/Sketch'
 const ORDER = [
   'pain', 'boule', 'baillement', 'toilette', 'regard', 'dos', 'superman', 'carton',
   'liquide', 'langue', 'clavier', 'fenetre', 'etirement', 'saut', 'patte', 'sentinelle',
-  'cache', 'linge', 'chasseur', 'mi-clos', 'soleil', 'sac', 'bizarre', 'flehmen', GENERIC_KEY,
+  'cache', 'linge', 'chasseur', 'mi-clos', 'soleil', 'sac', 'bizarre', 'flehmen', 'chaise', GENERIC_KEY,
 ]
 
 function Sheet({ theme }: { theme: 'light' | 'dark' }) {
@@ -17,7 +17,7 @@ function Sheet({ theme }: { theme: 'light' | 'dark' }) {
           <figure key={key} style={{ '--tile': `var(--t${(i % 4) + 1})` } as CSSProperties}>
             <BuiltinSketch sketchKey={key} label={key} />
             <figcaption>
-              {i + 1 <= 24 ? `${i + 1}. ` : ''}
+              {key !== GENERIC_KEY ? `${i + 1}. ` : ''}
               {key}
               {!SKETCHES[key] && ' (manquant)'}
             </figcaption>
