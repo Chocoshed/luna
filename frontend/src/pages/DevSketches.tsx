@@ -5,7 +5,7 @@ import { BuiltinSketch, GENERIC_KEY, SKETCHES } from '../components/Sketch'
 const ORDER = [
   'pain', 'boule', 'baillement', 'toilette', 'regard', 'dos', 'superman', 'carton',
   'liquide', 'langue', 'clavier', 'fenetre', 'etirement', 'saut', 'patte', 'sentinelle',
-  'cache', 'linge', 'chasseur', 'mi-clos', 'soleil', 'sac', 'bizarre', 'flehmen', 'chaise', GENERIC_KEY,
+  'cache', 'linge', 'chasseur', 'mi-clos', 'soleil', 'sac', 'bizarre', 'flehmen', 'chaise', 'debout', GENERIC_KEY,
 ]
 
 function Sheet({ theme }: { theme: 'light' | 'dark' }) {
