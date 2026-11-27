@@ -5,7 +5,8 @@ import { currentPlayer } from '../lib/pb'
 import { scoreFor } from '../lib/score'
 import { useUpload } from '../lib/upload'
 import type { Photo, Player, PlayerKey, Pose, Reaction } from '../lib/types'
-import { CatHead, CloseIcon, InfoIcon, PawIcon, TrophyIcon } from '../components/Icons'
+import { BellIcon, CatHead, CloseIcon, InfoIcon, PawIcon, TrophyIcon } from '../components/Icons'
+import { PushBanner } from '../components/PushBanner'
 import { PoseSketch } from '../components/Sketch'
 import { Polaroid, TodoCell, UploadingCell } from '../components/Polaroid'
 import { Deco, ThemeButton } from '../components/ui'
@@ -98,11 +99,17 @@ export default function Album() {
             <span className="na">Na</span>
           </h1>
           <div className="subtitle">
-            L'album de Lumi &amp; Navet · {poses.length} pose{poses.length > 1 ? 's' : ''}
+            L'album de Lumi &amp; Navet{' '}
+            <span className="nowrap">
+              · {poses.length} pose{poses.length > 1 ? 's' : ''}
+            </span>
           </div>
         </div>
         <div className="head-actions">
           <ThemeButton />
+          <Link className="rbtn" to="/reglages" aria-label="Réglages et notifications">
+            <BellIcon />
+          </Link>
           <Link className="rbtn" to="/trophees" aria-label="Trophées">
             <TrophyIcon />
           </Link>
@@ -115,6 +122,8 @@ export default function Album() {
           return <ScoreCard key={k} kind={k} done={s.done} total={s.total} />
         })}
       </section>
+
+      {me && <PushBanner other={me.color === 'lumi' ? 'Navet' : 'Lumi'} />}
 
       <div className="cols" aria-hidden="true">
         <span>Croquis</span>

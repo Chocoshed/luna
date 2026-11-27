@@ -10,6 +10,8 @@ import Album from './pages/Album'
 import PoseDetail from './pages/PoseDetail'
 import PoseForm from './pages/PoseForm'
 import Trophies from './pages/Trophies'
+import Settings from './pages/Settings'
+import { myPushRecord } from './lib/push'
 
 // Page de contrôle des croquis : incluse seulement en développement.
 const DevSketches = import.meta.env.DEV ? lazy(() => import('./pages/DevSketches')) : null
@@ -41,6 +43,11 @@ function NotConnected() {
 
 function Private({ children }: { children: ReactNode }) {
   const signedIn = useSignedIn()
+  // Si les notifications sont autorisées, on s'assure que cet appareil est
+  // bien enregistré côté serveur (abonnement renouvelé ou nettoyé entre-temps).
+  useEffect(() => {
+    if (signedIn) myPushRecord().catch(() => {})
+  }, [signedIn])
   if (!signedIn) return <NotConnected />
   return (
     <DataProvider>
@@ -76,6 +83,7 @@ export default function App() {
                   <Route path="/pose/:id" element={<PoseDetail />} />
                   <Route path="/pose/:id/edit" element={<PoseForm />} />
                   <Route path="/trophees" element={<Trophies />} />
+                  <Route path="/reglages" element={<Settings />} />
                   <Route path="*" element={<Album />} />
                 </Routes>
               </Private>

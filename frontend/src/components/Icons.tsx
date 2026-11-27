@@ -34,6 +34,12 @@ export const MoonIcon = (p: IconProps) => (
     <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
   </Icon>
 )
+export const BellIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+    <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />
+  </Icon>
+)
 export const TrophyIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M8 4h8v5a4 4 0 0 1-8 0z" />

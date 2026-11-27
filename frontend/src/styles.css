@@ -1113,3 +1113,118 @@ fieldset {
   filter: grayscale(1);
   opacity: 0.45;
 }
+
+/* ---------- Réglages et notifications ---------- */
+.settings-card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 4px 4px 0 var(--shadow);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.settings-card h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.settings-card p {
+  margin: 0;
+}
+.settings-foot {
+  text-align: center;
+}
+.switches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  cursor: pointer;
+}
+.switch-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.switch-label {
+  font-weight: 800;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.switch-track {
+  flex: none;
+  width: 52px;
+  height: 30px;
+  border: 2px solid var(--line);
+  border-radius: 15px;
+  background: var(--bg);
+  position: relative;
+  transition: background 0.2s;
+}
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.2s;
+}
+.switch input:checked + .switch-track {
+  background: var(--fab);
+}
+.switch input:checked + .switch-track::after {
+  transform: translateX(22px);
+  background: var(--on-warm);
+}
+.switch input:focus-visible + .switch-track {
+  outline: 3px solid var(--navet);
+  outline-offset: 3px;
+}
+.push-banner {
+  margin: 0 16px 14px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 2px dashed var(--line);
+  border-radius: 18px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 10px;
+  align-items: center;
+}
+.push-banner p {
+  margin: 0;
+  font-weight: 800;
+  font-size: 14px;
+}
+.push-banner-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.push-banner-actions .btn {
+  min-height: 44px;
+  font-size: 15px;
+}
+.nowrap {
+  white-space: nowrap;
+}

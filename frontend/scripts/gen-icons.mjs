@@ -37,4 +37,7 @@ const maskable = Buffer.from(icon({ scale: 0.7 })) // zone sûre : cercle centra
 await sharp(standard).resize(192, 192).png().toFile('public/pwa-192x192.png')
 await sharp(standard).resize(512, 512).png().toFile('public/pwa-512x512.png')
 await sharp(maskable).resize(512, 512).png().toFile('public/maskable-512x512.png')
+// Badge de la barre d'état Android : silhouette blanche sur fond transparent.
+const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">${head(48, 56, 28, '#FFFFFF', 'dots')}</svg>`
+await sharp(Buffer.from(badge)).resize(96, 96).png().toFile('public/badge-96x96.png')
 console.log('icônes générées')

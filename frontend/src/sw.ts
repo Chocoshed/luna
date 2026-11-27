@@ -55,3 +55,51 @@ registerRoute(
     ],
   }),
 )
+
+// --- Notifications (V2) --------------------------------------------------------
+
+interface PushMessage {
+  title: string
+  body?: string
+  url?: string
+  tag?: string
+}
+
+self.addEventListener('push', (event) => {
+  let msg: PushMessage
+  try {
+    msg = event.data?.json() as PushMessage
+  } catch {
+    msg = { title: 'LuNa', body: event.data?.text() }
+  }
+  event.waitUntil(
+    self.registration.showNotification(msg.title || 'LuNa', {
+      body: msg.body,
+      icon: '/pwa-192x192.png',
+      badge: '/badge-96x96.png',
+      tag: msg.tag,
+      // Une notification qui remplace la précédente (même tag) refait sonner le téléphone.
+      ...(msg.tag ? { renotify: true } : {}),
+      data: { url: msg.url || '/#/' },
+      lang: 'fr',
+    } as NotificationOptions),
+  )
+})
+
+// Toucher la notification ouvre la pose concernée (dans l'appli déjà ouverte si possible).
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = new URL((event.notification.data?.url as string) || '/#/', self.location.origin).href
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      const client = windows.find((w) => new URL(w.url).origin === self.location.origin)
+      if (client) {
+        await client.focus()
+        await client.navigate(target).catch(() => client.postMessage({ type: 'navigate', url: target }))
+        return
+      }
+      await self.clients.openWindow(target)
+    })(),
+  )
+})
