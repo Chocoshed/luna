@@ -1,0 +1,20 @@
+{
+  "name": "luna-push",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Service de notifications Web Push de LuNa",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "vapid": "node src/vapid.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "eventsource": "^5.1.5",
+    "pocketbase": "^0.29.0",
+    "web-push": "^4.0.0"
+  }
+}
