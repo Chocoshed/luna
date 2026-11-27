@@ -22,7 +22,8 @@
   --danger: #c8322a;
   /* texte fixe sur le corail et sur la carte de Lumi */
   --on-warm: #231f20;
-  color-scheme: light;
+  /* « only » : interdit au navigateur d'assombrir lui-même le thème clair */
+  color-scheme: only light;
 }
 [data-theme='dark'] {
   --bg: #17142b;
@@ -44,7 +45,7 @@
   --fab: #ff7a6b;
   --deco: #ffe37e;
   --danger: #ff8a80;
-  color-scheme: dark;
+  color-scheme: only dark;
 }
 
 /* ---------- Base ---------- */

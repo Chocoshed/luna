@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { currentPlayer } from '../lib/pb'
 import { useUpload } from '../lib/upload'
-import { disablePush, enablePush, myPushRecord, pushStatus, updatePrefs, type PushPrefs, type PushRecord, type PushStatus } from '../lib/push'
+import { STEP_LABEL, disablePush, enablePush, myPushRecord, pushStatus, updatePrefs, type PushPrefs, type PushRecord, type PushStatus, type EnableStep } from '../lib/push'
 import { BackLink, Deco, ThemeButton } from '../components/ui'
 
 const PREFS: { key: keyof PushPrefs; label: string; hint: string }[] = [
@@ -16,6 +16,7 @@ export default function Settings() {
   const [status, setStatus] = useState<PushStatus | 'loading'>('loading')
   const [record, setRecord] = useState<PushRecord | null>(null)
   const [busy, setBusy] = useState(false)
+  const [step, setStep] = useState<EnableStep>('autorisation')
 
   useEffect(() => {
     let cancelled = false
@@ -35,7 +36,7 @@ export default function Settings() {
   const enable = async () => {
     setBusy(true)
     try {
-      setRecord(await enablePush())
+      setRecord(await enablePush(setStep))
       setStatus('on')
       toast('Notifications activées')
     } catch (err) {
@@ -108,7 +109,7 @@ export default function Settings() {
             <>
               <p>Sois prévenue quand l'autre poste une photo, réagit aux tiennes ou ajoute une pose, même quand l'appli est fermée.</p>
               <button type="button" className="btn btn-primary" onClick={enable} disabled={busy}>
-                {busy ? 'Activation…' : 'Activer les notifications'}
+                {busy ? STEP_LABEL[step] : 'Activer les notifications'}
               </button>
             </>
           )}

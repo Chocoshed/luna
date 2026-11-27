@@ -71,10 +71,45 @@ async function saveSubscription(sub: PushSubscription, prefs?: PushPrefs): Promi
   })
 }
 
+export type EnableStep = 'autorisation' | 'serveur' | 'abonnement' | 'enregistrement'
+
+export const STEP_LABEL: Record<EnableStep, string> = {
+  autorisation: 'Autorisation…',
+  serveur: 'Connexion au serveur…',
+  abonnement: 'Abonnement du téléphone…',
+  enregistrement: 'Enregistrement…',
+}
+
+/** Rejette si la promesse ne se termine pas à temps (certaines étapes peuvent rester bloquées sur Android). */
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms)
+    promise.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (err) => {
+        clearTimeout(timer)
+        reject(err)
+      },
+    )
+  })
+}
+
 /** Demande l'autorisation, abonne l'appareil et l'enregistre côté serveur. */
-export async function enablePush(): Promise<PushRecord> {
+export async function enablePush(onStep: (step: EnableStep) => void = () => {}): Promise<PushRecord> {
   if (!pushSupported()) throw new Error("Ce navigateur ne gère pas les notifications. Ouvre LuNa dans Chrome, Firefox ou Samsung Internet.")
-  const permission = await Notification.requestPermission()
+
+  onStep('autorisation')
+  const permission =
+    Notification.permission === 'granted'
+      ? 'granted'
+      : await withTimeout(
+          Notification.requestPermission(),
+          45_000,
+          "La demande d'autorisation ne s'est pas affichée. Ouvre LuNa dans le navigateur, touche le cadenas à côté de l'adresse → Autorisations → Notifications → Autoriser, puis réessaie.",
+        )
   if (permission !== 'granted') {
     throw new Error(
       permission === 'denied'
@@ -82,10 +117,22 @@ export async function enablePush(): Promise<PushRecord> {
         : 'Autorisation non accordée.',
     )
   }
-  const { publicKey } = await pb.send<{ publicKey: string }>('/api/luna/vapid', { method: 'GET' }).catch((err) => {
-    throw new Error(err?.status === 503 ? "Les notifications ne sont pas encore configurées sur le serveur." : "Serveur injoignable, réessaie plus tard.")
+
+  onStep('serveur')
+  const { publicKey } = await withTimeout(
+    pb.send<{ publicKey: string }>('/api/luna/vapid', { method: 'GET' }),
+    15_000,
+    'Serveur injoignable, réessaie plus tard.',
+  ).catch((err) => {
+    throw new Error(err?.status === 503 ? 'Les notifications ne sont pas encore configurées sur le serveur.' : 'Serveur injoignable, réessaie plus tard.')
   })
-  const reg = await registration()
+  const reg = await withTimeout(
+    registration(),
+    10_000,
+    "Le service worker de LuNa n'est pas actif. Ferme complètement l'appli (balaye-la des applis récentes), rouvre-la et réessaie.",
+  )
+
+  onStep('abonnement')
   let sub = await reg.pushManager.getSubscription()
   // Abonnement fait avec une autre clé (serveur reconfiguré) : on le refait.
   const key = sub?.options.applicationServerKey
@@ -93,7 +140,16 @@ export async function enablePush(): Promise<PushRecord> {
     await sub.unsubscribe()
     sub = null
   }
-  sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(publicKey) })
+  sub ??= await withTimeout(
+    reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(publicKey) }),
+    25_000,
+    "Le téléphone ne répond pas à l'abonnement (service de notifications de Google). Vérifie que les Services Google Play sont à jour et que le navigateur n'est pas restreint dans Paramètres → Batterie, puis réessaie.",
+  ).catch((err) => {
+    if (err instanceof DOMException) throw new Error(`Abonnement refusé par le navigateur (${err.name} : ${err.message}).`)
+    throw err
+  })
+
+  onStep('enregistrement')
   return saveSubscription(sub)
 }
 

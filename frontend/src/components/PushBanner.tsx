@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { enablePush, pushSupported } from '../lib/push'
+import { STEP_LABEL, enablePush, pushSupported, type EnableStep } from '../lib/push'
 import { useUpload } from '../lib/upload'
 import { BellIcon } from './Icons'
 
@@ -18,6 +18,7 @@ export function PushBanner({ other }: { other: string }) {
   const { toast } = useUpload()
   const [visible, setVisible] = useState(() => pushSupported() && Notification.permission === 'default' && !dismissed())
   const [busy, setBusy] = useState(false)
+  const [step, setStep] = useState<EnableStep>('autorisation')
   if (!visible) return null
 
   const hide = () => {
@@ -32,7 +33,7 @@ export function PushBanner({ other }: { other: string }) {
   const enable = async () => {
     setBusy(true)
     try {
-      await enablePush()
+      await enablePush(setStep)
       toast('Notifications activées')
       setVisible(false)
     } catch (err) {
@@ -49,7 +50,7 @@ export function PushBanner({ other }: { other: string }) {
       <p>Être prévenue quand {other} poste une photo ?</p>
       <div className="push-banner-actions">
         <button type="button" className="btn btn-primary" onClick={enable} disabled={busy}>
-          {busy ? '…' : 'Activer'}
+          {busy ? STEP_LABEL[step] : 'Activer'}
         </button>
         <button type="button" className="btn-text" onClick={hide}>
           Plus tard
