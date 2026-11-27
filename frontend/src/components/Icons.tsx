@@ -109,48 +109,19 @@ export const OfflineIcon = (p: IconProps) => (
 
 // --- Réactions --------------------------------------------------------------
 
-export const REACTION_COLORS: Record<ReactionType, string> = {
-  coeur: '#E5484D',
-  etoile: '#E2A100',
-  rire: '#2E9E5B',
-  waouh: '#2F7FE0',
+/** Emoji natifs : sur Android, ils s'affichent comme dans les messageries (Noto Color Emoji). */
+export const REACTION_EMOJI: Record<ReactionType, string> = {
+  coeur: '❤️',
+  etoile: '⭐',
+  rire: '😂',
+  waouh: '😮',
 }
 
-const REACTION_PATHS: Record<ReactionType, ReactNode> = {
-  coeur: <path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6z" />,
-  etoile: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
-  rire: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M7.5 9.5l2 1-2 1M16.5 9.5l-2 1 2 1" />
-      <path d="M7.5 14h9a4.5 4.5 0 0 1-9 0z" />
-    </>
-  ),
-  waouh: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9h.01M15 9h.01" strokeWidth={3.4} />
-      <ellipse cx="12" cy="15.5" rx="2.2" ry="2.6" />
-    </>
-  ),
-}
-
-export function ReactionIcon({ type, size = 16, strokeWidth = 2.8 }: { type: ReactionType; size?: number; strokeWidth?: number }) {
+export function ReactionIcon({ type, size = 16 }: { type: ReactionType; size?: number }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={REACTION_COLORS[type]}
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {REACTION_PATHS[type]}
-    </svg>
+    <span className="emoji" style={{ fontSize: size }} aria-hidden="true">
+      {REACTION_EMOJI[type]}
+    </span>
   )
 }
 

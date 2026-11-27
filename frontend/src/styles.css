@@ -551,6 +551,8 @@ h3 {
   cursor: default;
 }
 .btn-text {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 0 14px;
   border: none;
@@ -797,7 +799,8 @@ h3 {
 .actions-sub {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  align-items: center;
+  gap: 0 6px;
   flex-wrap: wrap;
 }
 
@@ -1083,4 +1086,12 @@ fieldset {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Emoji des réactions : police couleur du système (Noto Color Emoji sur Android) */
+.emoji {
+  display: inline-block;
+  line-height: 1;
+  font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+  font-style: normal;
 }

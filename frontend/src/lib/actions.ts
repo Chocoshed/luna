@@ -100,3 +100,8 @@ export async function updatePose(id: string, input: PoseInput): Promise<Pose> {
 export async function deletePose(id: string) {
   await pb.collection('poses').delete(id)
 }
+
+/** Supprime sa propre photo (ses réactions partent en cascade côté serveur). */
+export async function deletePhoto(id: string) {
+  await pb.collection('photos').delete(id)
+}

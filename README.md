@@ -230,7 +230,8 @@ Là où le cahier des charges laissait le choix, voici ce qui a été retenu.
 
 - Tuiles des croquis : `--t1` à `--t4` selon la position dans l'album (la maquette montrait un ordre de démonstration).
 - L'autocollant de réaction d'un polaroïd montre l'icône la plus fréquente et le total.
-- Couleurs des réactions : cœur `#E5484D` et étoile `#E2A100` (maquette), rire `#2E9E5B` et waouh `#2F7FE0` (ajoutées).
+- Réactions en **emoji natifs** (❤️ ⭐ 😂 😮), à la demande des joueuses, au lieu des icônes au trait de la maquette : sur Android ils s'affichent comme dans les messageries. Le reste de l'interface garde des icônes SVG.
+- Chaque joueuse peut **supprimer sa propre photo** (détail de la pose, avec confirmation) : ses réactions sont supprimées avec elle et la case repasse « À faire ».
 - Dans l'album, toucher un polaroïd ouvre le détail de la pose ; dans le détail, il l'affiche en plein écran.
 - Le bouton « + réaction » ouvre un petit sélecteur des 4 réactions (bascule).
 - Lien « Modifier la pose » ajouté à côté de « Supprimer la pose » (absent de la maquette, nécessaire pour `/pose/:id/edit`).

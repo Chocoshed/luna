@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../lib/data'
 import { currentPlayer } from '../lib/pb'
-import { deletePose, toggleReaction } from '../lib/actions'
+import { deletePhoto, deletePose, toggleReaction } from '../lib/actions'
 import { sharePose } from '../lib/share'
 import { useUpload } from '../lib/upload'
 import { DIFFICULTIES, REACTION_TYPES, type Photo, type PlayerKey, type ReactionType } from '../lib/types'
@@ -67,7 +67,7 @@ function Reactions({ photo }: { photo: Photo }) {
             onClick={() => toggle(type)}
             aria-label={`${REACTION_LABEL[type]}, ${list.length} réaction${list.length > 1 ? 's' : ''}`}
           >
-            <ReactionIcon type={type} />
+            <ReactionIcon type={type} size={18} />
             {list.length}
           </button>
         )
@@ -96,7 +96,7 @@ function Reactions({ photo }: { photo: Photo }) {
                   setPicker(false)
                 }}
               >
-                <ReactionIcon type={type} size={22} />
+                <ReactionIcon type={type} size={24} />
               </button>
             )
           })}
@@ -117,6 +117,12 @@ export default function PoseDetail() {
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null)
   const [sharing, setSharing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  /** Ce que la boîte de confirmation propose de supprimer. */
+  const [confirm, setConfirm] = useState<'pose' | 'photo'>('pose')
+  const askConfirm = (what: 'pose' | 'photo') => {
+    setConfirm(what)
+    confirmRef.current?.showModal()
+  }
 
   const index = poses.findIndex((p) => p.id === id)
   const pose = poses[index]
@@ -171,6 +177,21 @@ export default function PoseDetail() {
 
   const onDelete = async () => {
     setDeleting(true)
+    if (confirm === 'photo') {
+      try {
+        if (myPhoto) {
+          await deletePhoto(myPhoto.id)
+          remove('photos', myPhoto.id)
+        }
+        confirmRef.current?.close()
+        toast('Photo supprimée')
+      } catch {
+        toast('La suppression a échoué. Vérifie ta connexion.', 'error')
+      } finally {
+        setDeleting(false)
+      }
+      return
+    }
     try {
       await deletePose(pose.id)
       remove('poses', pose.id)
@@ -239,7 +260,12 @@ export default function PoseDetail() {
             <Link className="btn-text" to={`/pose/${pose.id}/edit`}>
               Modifier la pose
             </Link>
-            <button type="button" className="btn-text btn-danger" onClick={() => confirmRef.current?.showModal()}>
+            {myPhoto && !uploading && (
+              <button type="button" className="btn-text btn-danger" onClick={() => askConfirm('photo')}>
+                Supprimer ma photo
+              </button>
+            )}
+            <button type="button" className="btn-text btn-danger" onClick={() => askConfirm('pose')}>
               Supprimer la pose
             </button>
           </div>
@@ -248,9 +274,13 @@ export default function PoseDetail() {
 
       <dialog ref={confirmRef} aria-labelledby="confirm-title">
         <h2 className="dialog-title" id="confirm-title">
-          Supprimer « {pose.name} » ?
+          {confirm === 'photo' ? 'Supprimer ta photo ?' : <>Supprimer « {pose.name} » ?</>}
         </h2>
-        <p className="dialog-text">La pose, ses photos et leurs réactions seront supprimées définitivement, pour vous deux.</p>
+        <p className="dialog-text">
+          {confirm === 'photo'
+            ? 'Ta photo pour cette pose et ses réactions seront supprimées définitivement. La case repassera « À faire ».'
+            : 'La pose, ses photos et leurs réactions seront supprimées définitivement, pour vous deux.'}
+        </p>
         <div className="dialog-actions">
           <button type="button" className="btn" onClick={() => confirmRef.current?.close()}>
             Annuler

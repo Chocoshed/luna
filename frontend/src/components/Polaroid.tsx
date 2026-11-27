@@ -28,7 +28,7 @@ export function ReactionSticker({ reactions }: { reactions: Reaction[] }) {
   const n = reactions.length
   return (
     <span className="stk" aria-label={`${n} réaction${n > 1 ? 's' : ''}`}>
-      <ReactionIcon type={top} size={11} strokeWidth={3} />
+      <ReactionIcon type={top} size={12} />
       {n}
     </span>
   )
