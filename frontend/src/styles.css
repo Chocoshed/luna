@@ -723,6 +723,10 @@ h3 {
   font-weight: 600;
   font-size: 18px;
 }
+.photo-date {
+  font-size: 13px;
+  color: var(--muted);
+}
 .chips {
   position: relative;
   display: flex;

@@ -15,6 +15,21 @@ const KEYS: PlayerKey[] = ['lumi', 'navet']
 const CAT: Record<PlayerKey, string> = { lumi: 'Lumi', navet: 'Navet' }
 const REACTION_LABEL: Record<ReactionType, string> = { coeur: 'Cœur', etoile: 'Étoile', rire: 'Rire', waouh: 'Waouh', pouce_bas: 'Pouce en bas' }
 
+/**
+ * Date d'ajout d'une photo. Remplacer une photo compte comme un nouvel ajout
+ * (ses réactions sont effacées), et c'est la seule mise à jour possible : on lit donc `updated`.
+ */
+function PhotoDate({ photo }: { photo: Photo }) {
+  // PocketBase renvoie « 2026-11-27 10:00:00.000Z » : on remet le « T » pour Date.
+  const d = new Date((photo.updated || photo.created).replace(' ', 'T'))
+  if (Number.isNaN(d.getTime())) return null
+  return (
+    <time className="photo-date" dateTime={d.toISOString()}>
+      Ajoutée le {d.toLocaleDateString('fr-FR')}
+    </time>
+  )
+}
+
 function Reactions({ photo }: { photo: Photo }) {
   const { reactions, upsert, remove } = useData()
   const { toast } = useUpload()
@@ -253,6 +268,7 @@ export default function PoseDetail() {
                 ) : (
                   <TodoCell poseId={pose.id} mine={mine} label={`${CAT[k]}, ${pose.name}`} size="lg" />
                 )}
+                {photo && !(mine && uploading) && <PhotoDate photo={photo} />}
                 {photo && <Reactions photo={photo} />}
               </div>
             )
