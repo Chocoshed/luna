@@ -1,6 +1,5 @@
 import type { ReactNode, SVGProps } from 'react'
 import type { ReactionType } from '../lib/types'
-import type { TrophyId } from '../lib/trophies'
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number }
 
@@ -125,64 +124,6 @@ export function ReactionIcon({ type, size = 16 }: { type: ReactionType; size?: n
     </span>
   )
 }
-
-// --- Trophées ---------------------------------------------------------------
-
-const TROPHY_PATHS: Record<TrophyId, ReactNode> = {
-  'premier-clic': (
-    <>
-      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-      <circle cx="12" cy="13" r="3.5" />
-    </>
-  ),
-  duo: (
-    <>
-      <rect x="2.5" y="6" width="9" height="12" rx="1.5" transform="rotate(-6 7 12)" />
-      <rect x="12.5" y="6" width="9" height="12" rx="1.5" transform="rotate(6 17 12)" />
-    </>
-  ),
-  boulanger: (
-    <>
-      <path d="M4 17V11a8 6 0 0 1 16 0v6z" />
-      <path d="M9 9l-1 3M13 8.5l-1 3M17 9.5l-1 3" />
-    </>
-  ),
-  'chat-liquide': (
-    <>
-      <path d="M3 11h18" />
-      <path d="M4.5 11a7.5 7.5 0 0 0 15 0" />
-      <path d="M8 11V8l2 1.5h4L16 8v3" />
-    </>
-  ),
-  acrobate: (
-    <>
-      <path d="M4 17c3-9 13-9 16 0" />
-      <path d="M12 4v3M5.5 6.5l2 2M18.5 6.5l-2 2" />
-    </>
-  ),
-  eclair: <path d="M13 2L5 13.5h6L10 22l8-11.5h-6z" />,
-  'album-complet': (
-    <>
-      <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z" />
-      <path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3" />
-      <path d="M9 11l2 2 4-4" />
-    </>
-  ),
-  'coup-de-coeur': <path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6z" />,
-  jumeaux: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9h.01M15 9h.01" strokeWidth={3.4} />
-      <ellipse cx="12" cy="15.5" rx="2.2" ry="2.6" />
-    </>
-  ),
-}
-
-export const TrophyBadgeIcon = ({ id, ...p }: IconProps & { id: TrophyId }) => (
-  <Icon size={30} strokeWidth={2} {...p}>
-    {TROPHY_PATHS[id]}
-  </Icon>
-)
 
 /** Petite tête de chat des cartes de score. */
 export function CatHead({ kind, color }: { kind: 'lumi' | 'navet'; color: string }) {

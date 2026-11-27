@@ -1,7 +1,7 @@
 import { useData } from '../lib/data'
 import { computeTrophies, TROPHIES } from '../lib/trophies'
 import type { PlayerKey } from '../lib/types'
-import { TrophyBadgeIcon } from '../components/Icons'
+import { TrophyPixel } from '../components/TrophyPixel'
 import { BackLink, Deco, ThemeButton } from '../components/ui'
 
 const KEYS: PlayerKey[] = ['lumi', 'navet']
@@ -38,7 +38,7 @@ export default function Trophies() {
                   const on = !!unlocked?.[t.id]
                   return (
                     <li key={t.id} className={`badge ${on ? `on ${k}` : 'off'}`}>
-                      <TrophyBadgeIcon id={t.id} />
+                      <TrophyPixel id={t.id} />
                       <span className="badge-title">{t.title}</span>
                       <span className="badge-cond">{t.condition}</span>
                       <span className="badge-state">{on ? 'Débloqué' : 'À débloquer'}</span>

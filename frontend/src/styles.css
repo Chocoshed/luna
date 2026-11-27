@@ -1104,3 +1104,12 @@ fieldset {
   box-shadow: none;
   cursor: default;
 }
+
+/* Trophées en pixel art : grisés tant qu'ils ne sont pas débloqués */
+.pixel {
+  image-rendering: pixelated;
+}
+.badge.off .pixel {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
