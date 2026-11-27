@@ -1,0 +1,8 @@
+.git
+.pocketbase
+pb_data
+backups
+**/node_modules
+frontend/dist
+frontend/dev-dist
+.env

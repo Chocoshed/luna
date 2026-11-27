@@ -1,0 +1,22 @@
+services:
+  luna:
+    build:
+      context: .
+      args:
+        PB_VERSION: "0.40.6"
+    image: luna:latest
+    container_name: luna
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Paris
+    ports:
+      - "127.0.0.1:8090:8090"   # seul Nginx est exposé
+    volumes:
+      - ./pb_data:/pb/pb_data
+
+  # V2 : le service de notifications (Node.js + web-push) viendra ici,
+  # sur le même réseau Docker, avec ses clés VAPID dans un .env.
+  # push:
+  #   build: ./push
+  #   env_file: .env
+  #   depends_on: [luna]

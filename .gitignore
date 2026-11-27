@@ -1,0 +1,17 @@
+# Données et secrets
+pb_data/
+.env
+*.env
+!.env.example
+links.txt
+backups/
+
+# PocketBase local (binaire de dev)
+.pocketbase/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/dev-dist/
+*.log
+.DS_Store
