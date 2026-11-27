@@ -9,14 +9,25 @@ services:
     restart: unless-stopped
     environment:
       TZ: Europe/Paris
+      # Clé publique des notifications, lue dans .env (scripts/setup-push.sh)
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
     ports:
-      - "127.0.0.1:8090:8090"   # seul Nginx est exposé
+      - "127.0.0.1:8090:8090"   # seul le proxy (Nginx ou NPM) est exposé
     volumes:
       - ./pb_data:/pb/pb_data
 
-  # V2 : le service de notifications (Node.js + web-push) viendra ici,
-  # sur le même réseau Docker, avec ses clés VAPID dans un .env.
-  # push:
-  #   build: ./push
-  #   env_file: .env
-  #   depends_on: [luna]
+  # Service de notifications Web Push (V2). Il joint PocketBase par le réseau
+  # Docker du projet ; ses secrets (VAPID, compte technique) sont dans .env.
+  push:
+    build: ./push
+    image: luna-push:latest
+    container_name: luna-push
+    restart: unless-stopped
+    depends_on:
+      - luna
+    environment:
+      TZ: Europe/Paris
+      PB_URL: http://luna:8090
+    env_file:
+      - path: .env
+        required: false

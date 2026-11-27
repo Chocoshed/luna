@@ -4,7 +4,8 @@ L'album de poses de **Lumi** (chat blanc calico) et **Navet** (chat noir). Une w
 
 - **Interface** : Vite + React + TypeScript, CSS à variables, `vite-plugin-pwa` (service worker en mode `injectManifest`).
 - **Back-end** : [PocketBase](https://pocketbase.io) **0.40.6** (SQLite, fichiers, temps réel, admin).
-- **Hébergement** : une seule image Docker (PocketBase + interface dans `pb_public`), sur un Raspberry Pi 64 bits, derrière Nginx et Let's Encrypt.
+- **Hébergement** : une image Docker (PocketBase + interface dans `pb_public`), sur un Raspberry Pi 64 bits, derrière Nginx (ou Nginx Proxy Manager) et Let's Encrypt.
+- **Notifications (V2)** : petit service Node.js (`push/`, bibliothèque `web-push`) qui écoute le temps réel de PocketBase et envoie des notifications Web Push.
 
 ```
 luna/
@@ -12,10 +13,13 @@ luna/
 ├── docker-compose.yml       # version de PocketBase figée ici
 ├── deploy/luna.nginx.conf   # HTTPS, temps réel (SSE), admin limité au réseau local
 ├── pb_migrations/           # collections, règles, 24 poses, réglages
-├── pb_hooks/                # remplacement de photo + commande `players`
+├── pb_hooks/                # remplacement de photo, commandes `players` et `notifier`, clé VAPID
 ├── frontend/                # Vite + React + TS (src/sketches : les 24 croquis)
+├── push/                    # V2 : service de notifications (Node.js + web-push)
+├── .env.example             # modèle du .env des notifications (le vrai .env n'est jamais versionné)
 └── scripts/
     ├── create-players.sh    # crée/réinitialise Lumi et Navet, affiche les liens
+    ├── setup-push.sh        # V2 : clés VAPID + compte technique + démarrage des notifications
     └── backup.sh            # sauvegarde de pb_data avec rotation
 ```
 
@@ -117,6 +121,40 @@ networks:
 ```
 
 Rattacher le conteneur Nginx au réseau `web`, puis dans la conf remplacer `proxy_pass http://127.0.0.1:8090;` par `proxy_pass http://luna:8090;`. Les règles `allow`/`deny` de `/_/` doivent alors voir la vraie IP du client (Nginx en `network_mode: host`, ou en tête de chaîne).
+
+### Variante : Nginx Proxy Manager (NPM)
+
+Si le Pi a déjà Nginx Proxy Manager avec un réseau Docker partagé `proxy`, on ne touche pas à Nginx : on branche LuNa sur ce réseau avec un fichier d'override (lu automatiquement par Compose, et propre à ce Pi) :
+
+```bash
+cat > docker-compose.override.yml <<'YAML'
+services:
+  luna:
+    networks: [default, proxy]   # default : pour joindre le service push
+networks:
+  proxy:
+    external: true
+YAML
+docker compose up -d
+```
+
+Dans NPM, *Hosts → Proxy Hosts → Add Proxy Host* :
+
+- **Details** : domaine `luna.mondomaine.fr`, scheme `http`, hostname `luna`, port `8090`, *Block Common Exploits*.
+- **SSL** : *Request a new SSL Certificate* (challenge HTTP, aucune clé d'API nécessaire), *Force SSL*, *HTTP/2*.
+- **Advanced** :
+  ```nginx
+  client_max_body_size 15M;
+  proxy_buffering off;
+  proxy_cache off;
+  proxy_read_timeout 360s;
+
+  location /_/ {
+      deny all;
+  }
+  ```
+
+L'admin PocketBase n'est alors joignable que par un tunnel SSH, depuis le PC : `ssh -L 8090:127.0.0.1:8090 utilisateur@pi`, puis http://localhost:8090/_/.
 
 ---
 
@@ -248,10 +286,63 @@ Là où le cahier des charges laissait le choix, voici ce qui a été retenu.
 **Docker**
 
 - L'interface est compilée sur la plateforme de build (`--platform=$BUILDPLATFORM`) : rapide même en compilation croisée, le résultat ne dépend pas de l'architecture. Seul le binaire PocketBase est celui de la cible (`TARGETARCH`).
-- `docker-compose.yml` contient un emplacement commenté pour le futur service de notifications (V2).
+- Le service `push` est un second conteneur du même `docker-compose.yml` ; il joint PocketBase par le réseau Docker du projet (`http://luna:8090`).
 
 ---
 
-## 8. V2 : notifications (non développées)
+## 8. V2 : notifications
 
-L'architecture est prête : service worker à nous (`frontend/src/sw.ts`, où ajouter un gestionnaire `push`), et `docker-compose.yml` prêt à recevoir un petit service Node.js (`web-push`) abonné au temps réel de PocketBase, avec ses clés VAPID dans un `.env` (ignoré par git).
+Notifications Web Push sur Android, même appli fermée :
+
+- « Navet a posté une photo » (ou « a changé sa photo ») — pose « Le pain » ;
+- « Lumi a réagi à ta photo » — ❤️ 😂 sur « Superman » ;
+- « Nouvelle pose ajoutée » — « Dans un sac », par Navet.
+
+Jamais de notification pour ses propres actions. Toucher une notification ouvre la pose concernée.
+
+### Mise en route sur le Pi
+
+```bash
+cd ~/luna && git pull
+./scripts/setup-push.sh https://luna.mondomaine.fr
+docker compose logs -f push          # « Service de notifications prêt »
+```
+
+Le script, relançable sans risque :
+
+1. met LuNa à jour (migration : collections `push_subscriptions` et `services`) ;
+2. génère les clés VAPID **une seule fois** (en changer désabonnerait tous les téléphones ; `--nouvelles-cles` pour forcer) ;
+3. crée le compte technique `notifier@luna.local` (lecture seule) avec un mot de passe aléatoire ;
+4. écrit le tout dans `.env` (droits `600`, jamais versionné) et démarre le service `push`.
+
+Avec Nginx Proxy Manager, l'override doit garder le réseau `default` en plus de `proxy` (voir §2), sinon `push` ne joint pas `luna`.
+
+Ensuite, sur chaque téléphone : **cloche** dans l'en-tête → **Activer les notifications** (ou le bandeau proposé dans l'album). Chacune choisit ce qu'elle reçoit : photos, réactions, nouvelles poses (réglage propre à chaque téléphone).
+
+### Fonctionnement
+
+- **Abonnement** : le téléphone demande la clé publique VAPID à `GET /api/luna/vapid` (session requise), s'abonne auprès du service de push de son navigateur et enregistre l'abonnement dans `push_subscriptions` (chacune ne voit et ne modifie que les siens).
+- **Envoi** : le service `push` se connecte avec le compte technique, écoute le temps réel (`photos`, `reactions`, `poses`) et envoie à **l'autre** joueuse, selon ses préférences.
+- **Réactions regroupées** : il attend 30 s de calme (2 min au plus) avant d'envoyer une seule notification ; une réaction retirée entre-temps n'y figure pas. Réglable par `REACTION_GROUP_DELAY_MS` et `REACTION_GROUP_MAX_WAIT_MS` dans `.env`.
+- **Nettoyage** : un abonnement refusé par le service de push (téléphone désabonné, appli désinstallée) est supprimé automatiquement.
+- **Sécurité** : le compte technique ne peut que lire l'album et supprimer des abonnements ; les règles d'écriture des poses sont réservées aux joueuses.
+
+### Dépannage
+
+| Symptôme | À vérifier |
+| --- | --- |
+| « Les notifications ne sont pas encore configurées » | `setup-push.sh` lancé ? `docker compose up -d` a bien recréé `luna` (variable `VAPID_PUBLIC_KEY`). |
+| Rien ne s'affiche dans `docker compose logs push` après une photo | Le réseau `default` dans l'override NPM ; « Service de notifications prêt » dans les journaux. |
+| « Notifications bloquées » sur le téléphone | Paramètres Android → Applications → LuNa (ou le navigateur) → Notifications. |
+| Plus aucune notification après avoir changé les clés | Normal : réactiver les notifications sur chaque téléphone. |
+
+### Développement local
+
+```bash
+cd push && npm install && npm test      # tests des textes et du regroupement
+node src/vapid.js                       # clés de test
+../.pocketbase/pocketbase notifier --dir=../pb_data
+# puis, avec ces variables : PB_URL=http://127.0.0.1:8090 DRY_RUN=1 node src/index.js
+```
+
+`DRY_RUN=1` affiche les notifications dans le terminal au lieu de les envoyer. Côté PocketBase, lancer `serve` avec `VAPID_PUBLIC_KEY` dans l'environnement.
