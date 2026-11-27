@@ -11,7 +11,7 @@ RUN npm run build
 
 # 2) PocketBase : on télécharge le binaire de l'architecture cible (arm64 sur le Pi).
 FROM --platform=$BUILDPLATFORM alpine:3 AS pb
-ARG PB_VERSION
+ARG PB_VERSION=0.40.6
 ARG TARGETARCH
 RUN test -n "$PB_VERSION" \
  && apk add --no-cache unzip wget ca-certificates \
